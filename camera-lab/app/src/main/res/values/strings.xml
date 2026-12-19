@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Neo 10 Camera Lab</string>
+    <string name="subtitle">Camera2 hardware research · local only</string>
+    <string name="scan">Scan camera capabilities</string>
+    <string name="camera_id">Camera ID to open (0–3)</string>
+    <string name="physical_id">Physical ID (optional; logical camera only)</string>
+    <string name="format">Output format</string>
+    <string name="pixel_mode">Resolution mode</string>
+    <string name="experimental_resolution">Attempt unadvertised full-size output (experimental)</string>
+    <string name="vendor">Optional advertised vendor request key</string>
+    <string name="vendor_value">Vendor integer value (required if selected)</string>
+    <string name="zoom">Zoom ratio (optional)</string>
+    <string name="capture">Run one capture test</string>
+    <string name="cancel">Cancel active capture</string>
+    <string name="export">Export report and samples ZIP</string>
+    <string name="clear">Clear local results</string>
+    <string name="clear_confirm">Delete all locally stored reports and samples?</string>
+    <string name="permission">Allow camera access, then run the test again.</string>
+    <string name="idle">Ready. Scan first; test one mode at a time.</string>
+    <string name="warning">Aim the phone at a well-lit, non-private scene. No preview is shown. Unadvertised output tests may fail. No system settings are changed.</string>
+    <string name="standard">Standard / largest advertised</string>
+    <string name="maximum">Maximum-resolution Camera2 pixel mode</string>
+    <string name="none">None</string>
+    <string name="busy">Capture or export in progress</string>
+</resources>
