@@ -2,6 +2,7 @@ package io.joyboy.neo10cameralab;
 
 import android.annotation.SuppressLint;
 import android.graphics.ImageFormat;
+import android.graphics.BitmapFactory;
 import android.hardware.camera2.*;
 import android.hardware.camera2.params.*;
 import android.media.Image;
@@ -222,14 +223,14 @@ final class CameraLab {
                         throw new IllegalArgumentException("Zoom ratio not supported by selected camera route");
                     b.set(CaptureRequest.CONTROL_ZOOM_RATIO,opt.zoom);
                 }
-                CaptureRequest.Key<Integer> vendorKey=null;
+                CaptureRequest.Key<?> vendorKey=null;
                 if (!opt.vendor.isEmpty()) {
                     if (opt.value==null) throw new IllegalArgumentException("Vendor value missing");
                     List<CaptureRequest.Key<?>> keys=parent.getAvailableCaptureRequestKeys();
                     if (keys!=null) for(CaptureRequest.Key<?> key:keys)
-                        if(key.getName().equals(opt.vendor)) vendorKey=(CaptureRequest.Key<Integer>)key;
+                        if(key.getName().equals(opt.vendor)) vendorKey=key;
                     if(vendorKey==null) throw new IllegalArgumentException("Vendor request key not advertised");
-                    b.set(vendorKey,opt.value);
+                    setVendorValue(b,vendorKey,opt.vendor,opt.value);
                     log("Vendor key accepted by request builder: " + opt.vendor);
                 }
                 CaptureRequest req=b.build();
@@ -261,6 +262,32 @@ final class CameraLab {
             } catch(Exception e){end("Configuration failed: "+e);}
         }
 
+        // Some vendor INT32 keys are exposed to Java as int[] rather than Integer.
+        // Try the observed representation first and only retry a local type rejection.
+        @SuppressWarnings("unchecked")
+        void setVendorValue(CaptureRequest.Builder builder, CaptureRequest.Key<?> key, String name, int value) {
+            CaptureRequest.Key<Object> typed = (CaptureRequest.Key<Object>)key;
+            Object current = null;
+            try { current=builder.get(typed); } catch(IllegalArgumentException ignored) { }
+            boolean arrayFirst = current instanceof int[] ||
+                (!(current instanceof Integer) && name.equals(VENDOR[1]));
+            Object first = arrayFirst ? new int[]{value} : Integer.valueOf(value);
+            Object second = arrayFirst ? Integer.valueOf(value) : new int[]{value};
+            try {
+                builder.set(typed,first);
+                log("Vendor representation accepted: "+first.getClass().getSimpleName()+" value="+printable(first));
+            } catch(IllegalArgumentException | ClassCastException firstError) {
+                log("Vendor representation rejected locally: "+first.getClass().getSimpleName()+" "+firstError);
+                try {
+                    builder.set(typed,second);
+                    log("Vendor representation accepted: "+second.getClass().getSimpleName()+" value="+printable(second));
+                } catch(IllegalArgumentException | ClassCastException secondError) {
+                    secondError.addSuppressed(firstError);
+                    throw secondError;
+                }
+            }
+        }
+
         void completeIfReady() {
             if(done || result==null || image==null)return;
             try {
@@ -289,7 +316,20 @@ final class CameraLab {
                     }catch(Exception e){dest.delete();log("DNG encoding rejected: "+e+"; retaining raw plane");savePlanes(stem);}
                     if(dest.exists())log("Saved "+dest.getName()+" bytes="+dest.length());
                 } else if(opt.format==ImageFormat.JPEG) {
-                    File dest=new File(directory,stem+".jpg");writeBuffer(dest,image.getPlanes()[0].getBuffer());log("Saved "+dest.getName()+" bytes="+dest.length());
+                    File dest=new File(directory,stem+".jpg");
+                    writeBuffer(dest,image.getPlanes()[0].getBuffer());
+                    log("Saved "+dest.getName()+" bytes="+dest.length());
+                    BitmapFactory.Options bounds=new BitmapFactory.Options();
+                    bounds.inJustDecodeBounds=true;
+                    BitmapFactory.decodeFile(dest.getAbsolutePath(),bounds);
+                    log("Encoded JPEG dimensions="+bounds.outWidth+"x"+bounds.outHeight+" mime="+bounds.outMimeType);
+                    if(bounds.outWidth<=0||bounds.outHeight<=0){
+                        end("FAIL: saved JPEG could not be decoded");return;
+                    }
+                    if(bounds.outWidth!=size.getWidth()||bounds.outHeight!=size.getHeight()){
+                        end("OUTPUT SIZE MISMATCH: requested "+size+" but JPEG encoded "+bounds.outWidth+"x"+bounds.outHeight);
+                        return;
+                    }
                 }else savePlanes(stem);
                 end("PASS: image and matching metadata delivered; native detail still requires sample analysis");
             }catch(Exception e){end("Capture/sample validation failed: "+e);}

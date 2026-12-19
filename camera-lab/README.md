@@ -28,3 +28,7 @@ Camera resources close on errors, timeout, cancellation and backgrounding. The t
 ## Device research notes
 
 The supplied I2405 firmware dumps report physical main ID 0 (IMX882, ordinary 4096x3072, maximum 8192x6144), front ID 1 (GC32E1, ordinary 3264x2448, maximum 6528x4896) and ultrawide HAL ID 3 (GC08A8, 3200x2400). ID 2 advertises logical rear physical IDs 0 and 3. Vendor module slot numbers are not the same as Camera2 IDs. Ordinary output maps lack the maximum-resolution sizes, and the firmware configuration disables full-size QCFA exposure. These observations are not evidence of third-party app access.
+
+## Lab 1.1
+
+Vivo forceSensorMode can use an integer-array Java representation. The lab records the type accepted by the request builder; this is not proof the HAL honored the value. Saved JPEG bounds are decoded independently and a size mismatch is reported. Use **Export report only (TXT)** for quick failure reports or when image ZIP files are too large.

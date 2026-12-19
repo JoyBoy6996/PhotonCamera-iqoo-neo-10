@@ -13,6 +13,7 @@
     <string name="capture">Run one capture test</string>
     <string name="cancel">Cancel active capture</string>
     <string name="export">Export report and samples ZIP</string>
+    <string name="export_report">Export report only (TXT)</string>
     <string name="clear">Clear local results</string>
     <string name="clear_confirm">Delete all locally stored reports and samples?</string>
     <string name="permission">Allow camera access, then run the test again.</string>

@@ -20,13 +20,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.zip.*;
 
 public final class MainActivity extends Activity {
-    private static final int EXPORT = 41, PERMISSION = 42;
+    private static final int EXPORT = 41, PERMISSION = 42, EXPORT_REPORT = 43;
     private HandlerThread thread;
     private Handler worker;
     private CameraLab lab;
     private File output, report;
     private TextView status, logView;
-    private Button scan, capture, cancel, export, clear;
+    private Button scan, capture, cancel, export, exportReport, clear;
     private EditText cameraId, physicalId, vendorValue, zoom;
     private Spinner format, mode, vendor;
     private CheckBox experimental;
@@ -73,7 +73,8 @@ public final class MainActivity extends Activity {
         zoom=input(page,R.string.zoom,"",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);
         capture=button(page,R.string.capture,this::capture);
         cancel=button(page,R.string.cancel,()->worker.post(lab::cancel));cancel.setEnabled(false);
-        export=button(page,R.string.export,this::chooseExport);
+        export=button(page,R.string.export,()->chooseExport(false));
+        exportReport=button(page,R.string.export_report,()->chooseExport(true));
         clear=button(page,R.string.clear,()->new AlertDialog.Builder(this).setMessage(R.string.clear_confirm)
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->{
                 setBusy(true,false);
@@ -124,7 +125,7 @@ public final class MainActivity extends Activity {
     }
     private void setBusy(boolean value,boolean canCancel){
         busy=value;
-        scan.setEnabled(!value);capture.setEnabled(!value);export.setEnabled(!value);clear.setEnabled(!value);
+        scan.setEnabled(!value);capture.setEnabled(!value);export.setEnabled(!value);exportReport.setEnabled(!value);clear.setEnabled(!value);
         cancel.setEnabled(value&&canCancel);
         status.setText(value?R.string.busy:R.string.idle);
     }
@@ -142,21 +143,27 @@ public final class MainActivity extends Activity {
             logView.setText(next.length()>16000?next.substring(next.length()-16000):next);
         });
     }
-    private void chooseExport(){
+    private void chooseExport(boolean reportOnly){
         Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);
-        i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/zip");
-        i.putExtra(Intent.EXTRA_TITLE,"Neo10-Camera-Lab-"+System.currentTimeMillis()+".zip");
-        try{startActivityForResult(i,EXPORT);}catch(Exception e){Toast.makeText(this,e.toString(),Toast.LENGTH_LONG).show();}
+        i.addCategory(Intent.CATEGORY_OPENABLE);i.setType(reportOnly?"text/plain":"application/zip");
+        i.putExtra(Intent.EXTRA_TITLE,"Neo10-Camera-Lab-"+System.currentTimeMillis()+(reportOnly?".txt":".zip"));
+        try{startActivityForResult(i,reportOnly?EXPORT_REPORT:EXPORT);}catch(Exception e){Toast.makeText(this,e.toString(),Toast.LENGTH_LONG).show();}
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
-        if(request!=EXPORT||result!=RESULT_OK||data==null||data.getData()==null)return;
+        if((request!=EXPORT&&request!=EXPORT_REPORT)||result!=RESULT_OK||data==null||data.getData()==null)return;
         if(busy)return;
         android.net.Uri uri=data.getData();setBusy(true,false);
         worker.post(()->{
             try(OutputStream dest=getContentResolver().openOutputStream(uri)){
                 if(dest==null)throw new IOException("Cannot open destination");
-                try(ZipOutputStream zip=new ZipOutputStream(new BufferedOutputStream(dest))){
+                if(request==EXPORT_REPORT){
+                    try(InputStream in=new FileInputStream(report)){
+                        byte[] chunk=new byte[65536];int n;
+                        while((n=in.read(chunk))!=-1)dest.write(chunk,0,n);
+                    }
+                    dest.flush();
+                }else try(ZipOutputStream zip=new ZipOutputStream(new BufferedOutputStream(dest))){
                     File[] files=output.listFiles();byte[] chunk=new byte[65536];
                     if(files!=null)for(File f:files){
                         if(!f.isFile())continue;
