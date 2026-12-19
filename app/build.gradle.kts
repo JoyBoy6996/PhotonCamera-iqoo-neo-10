@@ -61,6 +61,15 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
         }
+
+        // Small, locally installable Neo 10 CI build. Same app ID and signing
+        // identity as the previous default debug APK, with release optimization.
+        create("neo10") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".debug"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
 
     lint {

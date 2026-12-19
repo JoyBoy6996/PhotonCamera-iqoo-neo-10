@@ -1,4 +1,4 @@
-name: Neo 10 camera debug APK
+name: Neo 10 ARM64 camera APK
 
 on:
   push:
@@ -19,15 +19,50 @@ jobs:
           java-version: '21'
           distribution: corretto
       - uses: gradle/actions/setup-gradle@v5
-      - name: Build default debug APK
+      - name: Build optimized ARM64 APK
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDefaultDebug --console=plain
-      - name: Upload Neo 10 APK
+          ./gradlew :app:assembleDefaultNeo10 --console=plain
+      - name: Verify APK ABI and report size
+        run: |
+          python3 - <<'PY'
+          from collections import Counter
+          from pathlib import Path
+          from zipfile import ZipFile
+          import os
+          output = Path("app/build/outputs/apk/default/neo10")
+          apks = list(output.glob("*.apk"))
+          if len(apks) != 1:
+              raise SystemExit(f"Expected one APK, got {apks}")
+          apk = apks[0]
+          with ZipFile(apk) as archive:
+              entries = archive.infolist()
+              abis = {e.filename.split("/")[1] for e in entries
+                      if e.filename.startswith("lib/") and e.filename.endswith(".so")}
+              if abis != {"arm64-v8a"}:
+                  raise SystemExit(f"Unexpected native ABIs: {sorted(abis)}")
+              groups = Counter()
+              for e in entries:
+                  groups[e.filename.split("/")[0]] += e.compress_size
+              rows = ["## ARM64 APK size report", "",
+                      f"- APK size: {apk.stat().st_size / 1048576:.2f} MiB",
+                      "- Native ABI: arm64-v8a", "",
+                      "| APK content | Compressed MiB |", "|---|---:|"]
+              rows += [f"| {name} | {size / 1048576:.2f} |"
+                       for name, size in groups.most_common(15)]
+              report = "\n".join(rows) + "\n"
+              print(report)
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+                  summary.write(report)
+          dest = Path("app/build/outputs/neo10-arm64")
+          dest.mkdir(parents=True, exist_ok=True)
+          apk.rename(dest / "PhotonCamera-Neo10-arm64-v8a.apk")
+          PY
+      - name: Upload Neo 10 ARM64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: neo10-photon-camera-debug
-          path: app/build/outputs/apk/default/debug/*.apk
+          name: PhotonCamera-Neo10-arm64-v8a
+          path: app/build/outputs/neo10-arm64/PhotonCamera-Neo10-arm64-v8a.apk
           if-no-files-found: error
-          compression-level: 0
+          compression-level: 9
           retention-days: 14
