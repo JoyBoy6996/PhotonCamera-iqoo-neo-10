@@ -5330,10 +5330,17 @@ class Camera2Controller(private val context: Context) {
             try {
                 when (key.valueType) {
                     VendorCaptureValueType.INT -> {
-                        builder.set(
-                            CaptureRequest.Key(key.requestKeyName, Int::class.java),
-                            normalizedValue
-                        )
+                        if (Neo10CameraProfile.usesIntArray(lensId, key)) {
+                            builder.set(
+                                CaptureRequest.Key(key.requestKeyName, IntArray::class.java),
+                                intArrayOf(normalizedValue)
+                            )
+                        } else {
+                            builder.set(
+                                CaptureRequest.Key(key.requestKeyName, Int::class.java),
+                                normalizedValue
+                            )
+                        }
                     }
 
                     VendorCaptureValueType.BYTE -> {

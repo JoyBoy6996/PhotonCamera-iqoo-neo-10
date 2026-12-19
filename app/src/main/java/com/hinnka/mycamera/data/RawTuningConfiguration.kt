@@ -9,6 +9,7 @@ import com.google.gson.Strictness
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.hinnka.mycamera.camera.MultiFrameConfig
+import com.hinnka.mycamera.camera.Neo10CameraProfile
 import com.hinnka.mycamera.processor.DenoiseStrength
 import com.hinnka.mycamera.processor.PhotonImagingProfile
 import com.hinnka.mycamera.processor.PhotonSensorSizeGroup
@@ -316,10 +317,28 @@ internal class RawTuningConfiguration private constructor(
             assetConfiguration = it
         }
 
-        private fun loadBundled(context: Context): RawTuningConfiguration =
-            runCatching { context.assets.open(ASSET).use { read(it, standalone = true) } }
+        private fun loadBundled(context: Context): RawTuningConfiguration {
+            val baseline = runCatching { context.assets.open(ASSET).use { read(it, standalone = true) } }
                 .onFailure { PLog.w(TAG, "Invalid bundled RAW tuning configuration, using defaults", it) }
                 .getOrDefault(fallback)
+            if (!Neo10CameraProfile.matchesDevice) return baseline
+
+            // Keep the upstream imaging curves, optical metadata and native output scale.
+            // Camera2 supplies per-capture noise for main and front; the existing
+            // fallback handles absent/invalid profiles (observed on the ultrawide).
+            return baseline.edit(null) {
+                it.copy(
+                    rawNoiseProfileId = RawNoiseProfileManager.SYSTEM_PROFILE_ID,
+                    rawMaxSharpening = 0.85f,
+                )
+            }.edit("1") {
+                // Shorter selfie burst reduces subject-motion risk.
+                it.copy(hdrPlusFrameCount = 12)
+            }.edit("3") {
+                // More frames for the small ultrawide, with restrained sharpening.
+                it.copy(hdrPlusFrameCount = 16, rawMaxSharpening = 0.75f)
+            }.also { it.validateStandalone() }
+        }
 
         fun read(input: InputStream): RawTuningConfiguration = read(input, standalone = false)
 

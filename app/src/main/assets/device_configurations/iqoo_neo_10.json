@@ -1,0 +1,21 @@
+{
+  "format": "photon_device_configuration",
+  "version": 1,
+  "name": "iQOO Neo 10",
+  "manufacturer": "vivo",
+  "models": [
+    "I2405"
+  ],
+  "overrides": {
+    "preferred_main_camera_id": "0",
+    "custom_lens_ids": [
+      "0",
+      "1",
+      "3"
+    ],
+    "lens_id_blacklist": [
+      "2"
+    ],
+    "enable_logical_multi_camera_discovery": false
+  }
+}
