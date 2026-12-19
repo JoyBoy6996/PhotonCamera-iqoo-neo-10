@@ -6706,6 +6706,7 @@ class Camera2Controller(private val context: Context) {
      * 切换摄像头（前后置切换）
      */
     fun switchCamera() {
+        if (Neo10CameraProfile.matchesDevice) return
         val state = _state.value
         val currentLensType = state.currentLensType
         if (state.captureMode == CaptureMode.PORTRAIT) {

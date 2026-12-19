@@ -324,19 +324,13 @@ internal class RawTuningConfiguration private constructor(
             if (!Neo10CameraProfile.matchesDevice) return baseline
 
             // Keep the upstream imaging curves, optical metadata and native output scale.
-            // Camera2 supplies per-capture noise for main and front; the existing
-            // fallback handles absent/invalid profiles (observed on the ultrawide).
+            // Camera2 supplies per-capture noise for the IMX882 main camera;
+            // the upstream fallback handles absent or invalid profiles.
             return baseline.edit(null) {
                 it.copy(
                     rawNoiseProfileId = RawNoiseProfileManager.SYSTEM_PROFILE_ID,
                     rawMaxSharpening = 0.85f,
                 )
-            }.edit("1") {
-                // Shorter selfie burst reduces subject-motion risk.
-                it.copy(hdrPlusFrameCount = 12)
-            }.edit("3") {
-                // More frames for the small ultrawide, with restrained sharpening.
-                it.copy(hdrPlusFrameCount = 16, rawMaxSharpening = 0.75f)
             }.also { it.validateStandalone() }
         }
 

@@ -1,5 +1,6 @@
 package com.hinnka.mycamera.ui.camera.m3
 
+import com.hinnka.mycamera.camera.Neo10CameraProfile
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
@@ -215,18 +216,20 @@ internal fun M3CameraTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                M3TopBarIconButton(
-                    selected = false,
-                    enabled = cameraSwitchEnabled,
-                    onClick = onSwitchCameraClick,
-                    contentDescription = stringResource(R.string.switch_camera)
-                ) { tint ->
-                    Icon(
-                        imageVector = AppIcons.Cameraswitch,
-                        contentDescription = stringResource(R.string.switch_camera),
-                        tint = tint,
-                        modifier = Modifier.size(18.dp).autoRotate()
-                    )
+                if (!Neo10CameraProfile.matchesDevice) {
+                    M3TopBarIconButton(
+                        selected = false,
+                        enabled = cameraSwitchEnabled,
+                        onClick = onSwitchCameraClick,
+                        contentDescription = stringResource(R.string.switch_camera)
+                    ) { tint ->
+                        Icon(
+                            imageVector = AppIcons.Cameraswitch,
+                            contentDescription = stringResource(R.string.switch_camera),
+                            tint = tint,
+                            modifier = Modifier.size(18.dp).autoRotate()
+                        )
+                    }
                 }
 
                 M3TopBarIconButton(
@@ -409,18 +412,20 @@ private fun M3VideoTopBar(
                             }
                         }
 
-                        M3TopBarIconButton(
-                            selected = false,
-                            enabled = cameraSwitchEnabled,
-                            onClick = onSwitchCameraClick,
-                            contentDescription = stringResource(R.string.switch_camera)
-                        ) { tint ->
-                            Icon(
-                                imageVector = AppIcons.Cameraswitch,
-                                contentDescription = stringResource(R.string.switch_camera),
-                                tint = tint,
-                                modifier = Modifier.size(18.dp).autoRotate()
-                            )
+                        if (!Neo10CameraProfile.matchesDevice) {
+                            M3TopBarIconButton(
+                                selected = false,
+                                enabled = cameraSwitchEnabled,
+                                onClick = onSwitchCameraClick,
+                                contentDescription = stringResource(R.string.switch_camera)
+                            ) { tint ->
+                                Icon(
+                                    imageVector = AppIcons.Cameraswitch,
+                                    contentDescription = stringResource(R.string.switch_camera),
+                                    tint = tint,
+                                    modifier = Modifier.size(18.dp).autoRotate()
+                                )
+                            }
                         }
 
                         M3TopBarIconButton(

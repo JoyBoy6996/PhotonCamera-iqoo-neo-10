@@ -271,6 +271,7 @@ class CameraDiscovery(private val context: Context) {
         includeDuplicateMainCameraIds: Boolean = false,
         lensIdBlacklist: Set<String>
     ): List<String> {
+        if (Neo10CameraProfile.matchesDevice) return listOf(Neo10CameraProfile.MAIN_CAMERA_ID)
         // 使用缓存
         if (includeDuplicateMainCameraIds) {
             cachedCameraIdsWithDuplicateMain?.let { cachedIds ->
@@ -762,6 +763,7 @@ class CameraDiscovery(private val context: Context) {
     }
 
     private fun loadCustomLensIds(): List<String> {
+        if (Neo10CameraProfile.matchesDevice) return listOf(Neo10CameraProfile.MAIN_CAMERA_ID)
         return try {
             runBlocking {
                 userPreferencesRepository.userPreferences.firstOrNull()?.customLensIds ?: emptyList()
@@ -773,6 +775,7 @@ class CameraDiscovery(private val context: Context) {
     }
 
     private fun loadIszLensConfigs(): List<IszLensConfig> {
+        if (Neo10CameraProfile.matchesDevice) return emptyList()
         return try {
             runBlocking {
                 userPreferencesRepository.userPreferences.firstOrNull()?.iszLensConfigs ?: emptyList()
@@ -842,6 +845,7 @@ class CameraDiscovery(private val context: Context) {
      * 某些设备的广角/长焦摄像头不会出现在系统 API 返回的列表中
      */
     private fun loadLensIdBlacklist(): List<String> {
+        if (Neo10CameraProfile.matchesDevice) return listOf("1", "2", "3")
         return try {
             runBlocking {
                 userPreferencesRepository.userPreferences.firstOrNull()?.lensIdBlacklist ?: emptyList()
@@ -853,6 +857,7 @@ class CameraDiscovery(private val context: Context) {
     }
 
     private fun loadPreferredMainCameraId(): String? {
+        if (Neo10CameraProfile.matchesDevice) return Neo10CameraProfile.MAIN_CAMERA_ID
         return try {
             runBlocking {
                 userPreferencesRepository.userPreferences.firstOrNull()?.preferredMainCameraId
@@ -864,6 +869,7 @@ class CameraDiscovery(private val context: Context) {
     }
 
     private fun loadPreferredMacroCameraId(): String? {
+        if (Neo10CameraProfile.matchesDevice) return null
         return try {
             runBlocking {
                 userPreferencesRepository.userPreferences.firstOrNull()?.preferredMacroCameraId
@@ -875,6 +881,7 @@ class CameraDiscovery(private val context: Context) {
     }
 
     private fun loadLogicalCameraDiscoveryConfig(): LogicalCameraDiscoveryConfig {
+        if (Neo10CameraProfile.matchesDevice) return LogicalCameraDiscoveryConfig()
         return try {
             runBlocking {
                 val preferences = userPreferencesRepository.userPreferences.firstOrNull()

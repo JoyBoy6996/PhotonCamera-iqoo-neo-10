@@ -20,7 +20,8 @@ internal class BuiltInDeviceConfigurationMigration(
 ) : DataMigration<Preferences> {
     private val deviceManufacturer = manufacturer.trim().lowercase(Locale.ROOT)
     private val deviceModel = model.trim().lowercase(Locale.ROOT)
-    private val deviceIdentity = "$deviceManufacturer/$deviceModel"
+    private val deviceIdentity = "$deviceManufacturer/$deviceModel" +
+        if (deviceManufacturer == "vivo" && deviceModel == "i2405") ":main-only-v2" else ""
     private var migratedConfiguration: DeviceConfiguration? = null
 
     private val matchingConfiguration: DeviceConfiguration? by lazy {

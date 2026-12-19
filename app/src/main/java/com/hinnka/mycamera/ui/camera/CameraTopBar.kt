@@ -1,5 +1,6 @@
 package com.hinnka.mycamera.ui.camera
 
+import com.hinnka.mycamera.camera.Neo10CameraProfile
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -139,17 +140,19 @@ fun CameraTopBar(
             )
         }
 
-        PhysicalButton(
-            modifier = Modifier.size(36.dp),
-            onClick = onSwitchCameraClick,
-            enabled = cameraSwitchEnabled
-        ) {
-            Icon(
-                imageVector = AppIcons.Cameraswitch,
-                contentDescription = stringResource(R.string.switch_camera),
-                modifier = Modifier.size(20.dp).autoRotate(),
-                tint = Color.White.copy(alpha = if (cameraSwitchEnabled) 1f else 0.3f)
-            )
+        if (!Neo10CameraProfile.matchesDevice) {
+            PhysicalButton(
+                modifier = Modifier.size(36.dp),
+                onClick = onSwitchCameraClick,
+                enabled = cameraSwitchEnabled
+            ) {
+                Icon(
+                    imageVector = AppIcons.Cameraswitch,
+                    contentDescription = stringResource(R.string.switch_camera),
+                    modifier = Modifier.size(20.dp).autoRotate(),
+                    tint = Color.White.copy(alpha = if (cameraSwitchEnabled) 1f else 0.3f)
+                )
+            }
         }
 
         PhysicalButton(
@@ -270,13 +273,15 @@ private fun VideoTopBar(
                         }
                     }
 
-                    VideoActionIcon(
-                        icon = AppIcons.Cameraswitch,
-                        active = false,
-                        enabled = cameraSwitchEnabled,
-                        onClick = onSwitchCameraClick,
-                        contentDescription = stringResource(R.string.switch_camera)
-                    )
+                    if (!Neo10CameraProfile.matchesDevice) {
+                        VideoActionIcon(
+                            icon = AppIcons.Cameraswitch,
+                            active = false,
+                            enabled = cameraSwitchEnabled,
+                            onClick = onSwitchCameraClick,
+                            contentDescription = stringResource(R.string.switch_camera)
+                        )
+                    }
                     VideoActionIcon(
                         icon = Icons.Default.Settings,
                         active = false,
